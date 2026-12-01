@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel Label</title>
+<style id="pageSize">@page { size: 100mm 150mm; margin: 0; }</style>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#1d2330; --muted:#6b7280; --line:#d9dde3;
+  --accent:#1f6feb; --ok:#16803c; --bad:#c62828; --warn:#b26a00;
+  --mm:"Pyidaungsu","Myanmar Text","Noto Sans Myanmar","Padauk",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mm)}
+header{background:#111827;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+header button{background:#374151;color:#fff;border:0}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:520px){.row,.row3{grid-template-columns:1fr}}
+button{font:inherit;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.big{font-size:17px;padding:10px 18px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hint{font-size:13px;color:var(--muted)}
+.phoneCheck{font-size:20px;font-weight:700;letter-spacing:1px;margin-top:4px;min-height:30px}
+.phoneCheck.ok{color:var(--ok)} .phoneCheck.bad{color:var(--bad)}
+.invalid{border-color:var(--bad)!important;background:#fff5f5}
+.errors{color:var(--bad);font-size:14px;margin:8px 0 0;padding-left:18px}
+.found{border:1px solid var(--line);border-radius:7px;max-height:220px;overflow:auto;margin-top:6px}
+.found div{padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.found div:hover{background:#eef4ff}
+.found small{color:var(--muted)}
+.queue-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.queue-item button{padding:2px 10px}
+.previewWrap{display:flex;justify-content:center;background:#e5e7eb;padding:14px;border-radius:8px;overflow:auto}
+.previewWrap .label{transform-origin:top center}
+
+/* ---------- LABEL ---------- */
+.label{width:100mm;height:150mm;background:#fff;color:#000;border:1px solid #000;padding:4mm;display:flex;flex-direction:column;gap:2.5mm;font-family:var(--mm);overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+.label.s100{height:100mm}
+.label .top{display:flex;justify-content:space-between;font-size:10pt;border-bottom:1.5px solid #000;padding-bottom:1.5mm}
+.label .top b{font-size:12pt}
+.label .tag{font-size:9pt;font-weight:700;background:#000;color:#fff;padding:0 2mm;display:inline-block}
+.label .to{border:2px solid #000;padding:2.5mm;flex:1;display:flex;flex-direction:column;gap:1mm;min-height:0}
+.label .name{font-size:17pt;font-weight:700;line-height:1.35}
+.label .phone{font-size:19pt;font-weight:800;letter-spacing:.5px;line-height:1.3}
+.label .addr{font-size:12pt;line-height:1.55;overflow:hidden}
+.label .dest{margin-top:auto;display:flex;gap:2mm;align-items:stretch}
+.label .dest div{border:2px solid #000;padding:1mm 2mm;font-size:13pt;font-weight:700;flex:1;text-align:center;line-height:1.5}
+.label .cod{border:2px solid #000;text-align:center;padding:1.5mm;font-size:15pt;font-weight:800;line-height:1.4}
+.label .cod.paid{font-size:13pt;font-weight:700}
+.label .from{font-size:10pt;line-height:1.5;border-top:1.5px dashed #000;padding-top:1.5mm}
+.label .note{font-size:10pt;line-height:1.4}
+.label.s100 .name{font-size:14pt}.label.s100 .phone{font-size:16pt}.label.s100 .addr{font-size:10.5pt}
+.label.s100 .dest div{font-size:11pt}.label.s100 .cod{font-size:13pt}
+
+/* ---------- SEA CARD (shop's own style) ---------- */
+.label.sea{width:150mm;height:100mm;padding:0;position:relative;display:block}
+.sea .edge{position:absolute;font-size:15pt;line-height:1;display:flex;justify-content:space-between;overflow:hidden}
+.sea .et{top:1.5mm;left:2mm;right:2mm}
+.sea .eb{bottom:1.5mm;left:2mm;right:2mm}
+.sea .el{left:1.5mm;top:9mm;bottom:9mm;flex-direction:column}
+.sea .er{right:1.5mm;top:9mm;bottom:9mm;flex-direction:column}
+.sea .in{position:absolute;inset:9mm 11mm 8.5mm 11mm;display:flex;flex-direction:column;justify-content:space-between}
+.sea .meta{display:flex;justify-content:space-between;font-size:8.5pt;font-family:Arial,var(--mm)}
+.sea .f{display:flex;align-items:baseline;gap:2mm;font-size:12pt;min-width:0}
+.sea .f>span{font-weight:700;white-space:nowrap;font-family:Arial,var(--mm)}
+.sea .v{flex:1;border-bottom:1.5px dotted #000;min-height:1.5em;min-width:0;line-height:1.5}
+.sea .big{font-size:16pt;font-weight:700}
+.sea .addr{align-items:flex-start}
+.sea .addr .v{font-size:12pt;max-height:4.6em;overflow:hidden}
+.sea .two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.sea .tot{font-size:15pt;font-weight:800}
+.sea .thanks{text-align:right;font:italic 700 15pt "Segoe Script","Brush Script MT",cursive;line-height:1.2}
+
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  header,main{display:none!important}
+  #printArea{display:block}
+  #printArea .label{border:1px solid #000}
+  #printArea.thermal .label{page-break-after:always;break-after:page;border:0}
+  #printArea.a4 .sheet{display:grid;grid-template-columns:100mm 100mm;gap:4mm;justify-content:center;padding-top:6mm;page-break-after:always;break-after:page}
+  #printArea.a4 .label{height:138mm}
+  #printArea.a4sea .sheet{display:grid;grid-template-columns:140mm 140mm;gap:3mm;justify-content:center;padding-top:4mm;page-break-after:always;break-after:page}
+  #printArea.a4sea .label.sea{width:140mm;height:97mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📦 ပါဆယ် လိပ်စာ Label ထုတ်စနစ်</h1>
+  <button onclick="exportData()">⬇ Backup ထုတ်ရန်</button>
+  <button onclick="document.getElementById('importFile').click()">⬆ Backup ပြန်ထည့်ရန်</button>
+  <input type="file" id="importFile" accept=".json" hidden onchange="importData(this)">
+</header>
+
+<main>
+<section>
+  <div class="card">
+    <h2>① Customer ရှာရန် (အရင်ပို့ဖူးသူ)</h2>
+    <input id="search" placeholder="နာမည် (သို့) ဖုန်းနံပါတ် ရိုက်ရှာပါ…" oninput="searchCustomers()">
+    <div class="found" id="found" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2>② Messenger / Viber စာကို ကူးထည့်ရန် (မဖြစ်မနေ မလို)</h2>
+    <textarea id="paste" rows="3" placeholder="ဥပမာ – မမြမြ 09 123 456 789 အမှတ် ၁၂၊ ဗိုလ်ချုပ်လမ်း၊ ကမာရွတ်၊ ရန်ကုန်"></textarea>
+    <div class="btns"><button onclick="parsePaste()">✨ အလိုအလျောက် ခွဲထည့်ရန်</button></div>
+    <div class="hint">ဖုန်းနံပါတ်၊ တိုင်း/ပြည်နယ် ကို အလိုအလျောက် ရှာထည့်ပေးမယ်။ ကျန်တာကို ပြန်စစ်ပါ။</div>
+  </div>
+
+  <div class="card">
+    <h2>③ လက်ခံသူ အချက်အလက်</h2>
+    <label>နာမည် *</label>
+    <input id="r_name" oninput="update()">
+    <div class="row">
+      <div>
+        <label>ဖုန်း *</label>
+        <input id="r_phone" inputmode="tel" oninput="update()">
+        <div id="phoneCheck" class="phoneCheck"></div>
+      </div>
+      <div>
+        <label>ဖုန်း (၂) – ရှိလျှင်</label>
+        <input id="r_phone2" inputmode="tel" oninput="update()">
+        <div id="phoneCheck2" class="phoneCheck"></div>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>တိုင်း / ပြည်နယ် *</label>
+        <select id="r_region" onchange="update()"></select>
+      </div>
+      <div>
+        <label>မြို့နယ် *</label>
+        <input id="r_township" list="townships" oninput="update()">
+        <datalist id="townships"></datalist>
+      </div>
+    </div>
+    <label>အိမ်အမှတ် / လမ်း / ရပ်ကွက် *</label>
+    <textarea id="r_address" rows="2" oninput="update()"></textarea>
+
+    <div class="row3">
+      <div>
+        <label>Amount (ပစ္စည်းဖိုး) ကျပ်</label>
+        <input id="cod" inputmode="numeric" placeholder="0 = ငွေချေပြီး" oninput="update()">
+      </div>
+      <div>
+        <label>Deli Fees</label>
+        <input id="deli" list="deliOpts" placeholder="ဥပမာ 3000" oninput="update()">
+        <datalist id="deliOpts"><option value="Free"><option value="ငွေချေပြီး"><option value="ဆိုင်ကပေး"></datalist>
+      </div>
+      <div>
+        <label>Total (အလိုအလျောက်)</label>
+        <div id="totalBox" class="phoneCheck ok"></div>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>ထုပ်အရေအတွက်</label>
+        <input id="pieces" type="number" min="1" value="1" oninput="update()">
+      </div>
+      <div>
+        <label>Order No.</label>
+        <input id="orderNo" oninput="update()">
+      </div>
+    </div>
+    <label>မှတ်ချက် (ပစ္စည်း / ကွဲလွယ် စသည်)</label>
+    <input id="note" oninput="update()">
+
+    <ul class="errors" id="errors"></ul>
+    <div class="btns">
+      <button class="primary big" id="addBtn" onclick="addToQueue()">➕ Print စာရင်းထဲ ထည့်ရန်</button>
+      <button onclick="clearForm()">🧹 ရှင်းရန်</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚙ ပို့သူ (ဆိုင်) အချက်အလက် & Label အရွယ်</h2>
+    <div class="row">
+      <div><label>ဆိုင်အမည် (From)</label><input id="s_name" placeholder="KBK" oninput="saveSender()"></div>
+      <div><label>ဆိုင်ဖုန်း</label><input id="s_phone" oninput="saveSender()"></div>
+    </div>
+    <label>ဆိုင်လိပ်စာ</label><input id="s_address" oninput="saveSender()">
+    <div class="row">
+      <div>
+        <label>Label ပုံစံ</label>
+        <select id="template" onchange="saveSender()">
+          <option value="sea">🐙 ပင်လယ်ကတ် (ဆိုင်ရဲ့ လက်ရှိပုံစံ)</option>
+          <option value="classic">📦 ရိုးရိုး (စာလုံးကြီး)</option>
+        </select>
+      </div>
+      <div>
+        <label>စာရွက် / Printer</label>
+        <select id="size" onchange="saveSender()">
+          <option value="100x150">Thermal label printer</option>
+          <option value="100x100">Thermal 100×100mm (ရိုးရိုးပုံစံ)</option>
+          <option value="a4">A4 စာရွက် (တစ်ရွက် ၄ ခု)</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint">ပင်လယ်ကတ် = 150×100mm (အလျားလိုက်)၊ ရိုးရိုး = 100×150mm။ A4 ဆိုရင် ကတ်ကြေးနဲ့ ညှပ်ပြီး ကပ်ပါ။</div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>👁 Label အစမ်းကြည့်</h2>
+    <div class="previewWrap"><div id="preview"></div></div>
+  </div>
+  <div class="card">
+    <h2>🖨 Print စာရင်း (<span id="qCount">0</span>)</h2>
+    <div id="queue"><div class="hint">မရှိသေးပါ</div></div>
+    <div class="btns">
+      <button class="primary big" id="printBtn" onclick="printQueue()" disabled>🖨 အားလုံး Print ထုတ်ရန်</button>
+      <button onclick="if(confirm('Print စာရင်း ရှင်းမလား?')){queue=[];saveQueue();renderQueue()}">ရှင်းရန်</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="printArea"></div>
+
+<script>
+const REGIONS = [
+  ["ရန်ကုန်တိုင်း",["ရန်ကုန်","yangon","rangoon","ygn"]],
+  ["မန္တလေးတိုင်း",["မန္တလေး","mandalay","mdy"]],
+  ["နေပြည်တော်",["နေပြည်တော်","naypyitaw","nay pyi taw","npt"]],
+  ["ပဲခူးတိုင်း",["ပဲခူး","bago","pegu"]],
+  ["ဧရာဝတီတိုင်း",["ဧရာဝတီ","ayeyarwady","irrawaddy","ပုသိမ်","pathein"]],
+  ["မကွေးတိုင်း",["မကွေး","magway","magwe"]],
+  ["စစ်ကိုင်းတိုင်း",["စစ်ကိုင်း","sagaing"]],
+  ["တနင်္သာရီတိုင်း",["တနင်္သာရီ","tanintharyi","ထားဝယ်","dawei","မြိတ်","myeik"]],
+  ["မွန်ပြည်နယ်",["မွန်","mon","မော်လမြိုင်","mawlamyine"]],
+  ["ကရင်ပြည်နယ်",["ကရင်","kayin","karen","ဘားအံ","hpa-an"]],
+  ["ကယားပြည်နယ်",["ကယား","kayah","karenni","လွိုင်ကော်","loikaw"]],
+  ["ကချင်ပြည်နယ်",["ကချင်","kachin","မြစ်ကြီးနား","myitkyina"]],
+  ["ချင်းပြည်နယ်",["ချင်း","chin","ဟားခါး","hakha"]],
+  ["ရခိုင်ပြည်နယ်",["ရခိုင်","rakhine","arakan","စစ်တွေ","sittwe"]],
+  ["ရှမ်းပြည်နယ်",["ရှမ်း","shan","တောင်ကြီး","taunggyi","လားရှိုး","lashio"]],
+];
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let customers = store.get("pl_customers",[]);
+let queue = store.get("pl_queue",[]);
+let sender = store.get("pl_sender",{name:"",phone:"",address:"",size:"100x150"});
+let seq = store.get("pl_seq",{date:"",n:0});
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// Myanmar digits ၀-၉ -> 0-9 ; letter ဝ (wa) often typed for zero
+function toLatin(s){return String(s||"").replace(/[၀-၉]/g,d=>d.charCodeAt(0)-0x1040).replace(/ဝ/g,"0")}
+function normPhone(s){
+  let d=toLatin(s).replace(/[^\d+]/g,"");
+  if(d.startsWith("+959"))d="09"+d.slice(4);
+  else if(d.startsWith("959")&&d.length>=10)d="09"+d.slice(3);
+  else if(d.startsWith("9")&&d.length>=8&&d.length<=10)d="0"+d;
+  return d.replace(/\+/g,"");
+}
+function validPhone(p){return /^09\d{7,9}$/.test(p)}
+function fmtPhone(p){
+  if(!p)return"";
+  const r=p.slice(2);
+  return "09 "+(r.match(/.{1,3}/g)||[]).join(" ");
+}
+function fmtMoney(n){return Number(n).toLocaleString("en-US")}
+// Deli fee: a number ("3000", "၃,၀၀၀ ကျပ်") is added to the total; text ("Free", "ငွေချေပြီး") is just printed
+function deliNum(o){const s=toLatin(o.deli||"").replace(/(ks|kyat|ကျပ်|[,၊.\s])/gi,"");return /^\d+$/.test(s)?Number(s):0}
+function deliText(o){const n=deliNum(o);return n?fmtMoney(n)+" Ks":(o.deli||"")}
+function total(o){return (o.cod||0)+deliNum(o)}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nextOrderNo(){
+  const t=today().replace(/-/g,"").slice(2);
+  if(seq.date!==t)seq={date:t,n:0};
+  return t+"-"+String(seq.n+1).padStart(3,"0");
+}
+
+/* ---------- form ---------- */
+function readForm(){
+  return {
+    name:$("r_name").value.trim(),
+    phone:normPhone($("r_phone").value),
+    phone2:normPhone($("r_phone2").value),
+    region:$("r_region").value,
+    township:$("r_township").value.trim(),
+    address:$("r_address").value.trim(),
+    cod:Number(toLatin($("cod").value).replace(/[^\d]/g,""))||0,
+    deli:$("deli").value.trim(),
+    pieces:Math.max(1,Math.min(20,parseInt($("pieces").value)||1)),
+    orderNo:$("orderNo").value.trim(),
+    note:$("note").value.trim(),
+    date:today()
+  };
+}
+function validate(o){
+  const e=[], bad=[];
+  if(!o.name){e.push("နာမည် မထည့်ရသေးပါ");bad.push("r_name")}
+  if(!o.phone){e.push("ဖုန်းနံပါတ် မထည့်ရသေးပါ");bad.push("r_phone")}
+  else if(!validPhone(o.phone)){e.push("ဖုန်းနံပါတ် မှားနေသည် (09 နဲ့စပြီး ဂဏန်း ၉–၁၁ လုံး ဖြစ်ရမည်)");bad.push("r_phone")}
+  if($("r_phone2").value.trim() && !validPhone(o.phone2)){e.push("ဖုန်း (၂) မှားနေသည်");bad.push("r_phone2")}
+  if(!o.region){e.push("တိုင်း/ပြည်နယ် မရွေးရသေးပါ");bad.push("r_region")}
+  if(!o.township){e.push("မြို့နယ် မထည့်ရသေးပါ");bad.push("r_township")}
+  if(o.address.length<4){e.push("လိပ်စာ အပြည့်အစုံ မထည့်ရသေးပါ");bad.push("r_address")}
+  return {e,bad};
+}
+let touched=false;
+function update(){
+  const o=readForm();
+  showPhone("r_phone","phoneCheck",o.phone);
+  showPhone("r_phone2","phoneCheck2",o.phone2);
+  const {e,bad}=validate(o);
+  ["r_name","r_phone","r_phone2","r_region","r_township","r_address"].forEach(id=>$(id).classList.toggle("invalid",touched&&bad.includes(id)));
+  $("errors").innerHTML=touched?e.map(x=>"<li>"+x+"</li>").join(""):"";
+  $("totalBox").textContent=total(o)?fmtMoney(total(o))+" Ks":"ငွေချေပြီး";
+  $("preview").innerHTML=labelHTML({...o,orderNo:o.orderNo||nextOrderNo()},1,o.pieces);
+  fitPreview();
+}
+function showPhone(inp,out,p){
+  const raw=$(inp).value.trim(), el=$(out);
+  if(!raw){el.textContent="";el.className="phoneCheck";return}
+  if(validPhone(p)){el.textContent="✔ "+fmtPhone(p);el.className="phoneCheck ok"}
+  else{el.textContent="✘ "+(p||raw)+" ("+p.length+" လုံး)";el.className="phoneCheck bad"}
+}
+function clearForm(){
+  ["r_name","r_phone","r_phone2","r_township","r_address","cod","deli","note","paste","orderNo"].forEach(id=>$(id).value="");
+  $("r_region").value="";$("pieces").value=1;touched=false;update();$("r_name").focus();
+}
+function fillForm(c){
+  $("r_name").value=c.name||"";$("r_phone").value=c.phone||"";$("r_phone2").value=c.phone2||"";
+  $("r_region").value=c.region||"";$("r_township").value=c.township||"";$("r_address").value=c.address||"";
+  update();
+}
+
+/* ---------- paste parser ---------- */
+function parsePaste(){
+  let t=$("paste").value; if(!t.trim())return;
+  const latin=toLatin(t);
+  // phones
+  const phones=[];
+  // find phones on the Latin copy (same length as original), then cut them out of the original text
+  let rest="", last=0;
+  for(const m of latin.matchAll(/(\+?95\s?9|09)[\d\s\-.]{6,13}\d/g)){
+    const p=normPhone(m[0]);if(validPhone(p)&&!phones.includes(p))phones.push(p);
+    rest+=t.slice(last,m.index)+" ";last=m.index+m[0].length;
+  }
+  rest+=t.slice(last);
+  rest=rest.replace(/(ဖုန်း|ph(one)?|tel|name|နာမည်|အမည်|လိပ်စာ|address|addr)\s*[:：\-]?/gi," ");
+  // region
+  let region="";
+  const low=rest.toLowerCase();
+  for(const [r,keys] of REGIONS){if(keys.some(k=>low.includes(k.toLowerCase()))){region=r;break}}
+  // township = word before region keyword / ending with မြို့နယ်
+  let township="";
+  const tm=rest.match(/([က-႟]+)\s*မြို့နယ်/);
+  if(tm)township=tm[1];
+  // name: first line if short, else first chunk before ၊ or ,
+  const lines=rest.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  let name="", addrParts=[];
+  if(lines.length>1&&lines[0].length<=30){name=lines[0];addrParts=lines.slice(1)}
+  else{
+    const chunks=rest.split(/[၊,\n]/).map(s=>s.trim()).filter(Boolean);
+    const first=chunks.shift()||"";
+    // if the first chunk contains a house number, it's address not name
+    const nm=first.match(/^(.+?)\s+((?:အမှတ်|အိမ်|တိုက်|no\.?|[\d၀-၉]).*)$/i);
+    if(nm){name=nm[1].trim();chunks.unshift(nm[2])}else name=first;
+    addrParts=chunks;
+  }
+  const address=addrParts.join("၊ ").replace(/\s+/g," ").replace(/(၊\s*)+/g,"၊ ").trim();
+  if(name)$("r_name").value=name.replace(/\s+/g," ");
+  if(phones[0])$("r_phone").value=phones[0];
+  if(phones[1])$("r_phone2").value=phones[1];
+  if(region)$("r_region").value=region;
+  if(township)$("r_township").value=township;
+  if(address)$("r_address").value=address;
+  touched=true;update();
+}
+
+/* ---------- customers ---------- */
+function searchCustomers(){
+  const q=$("search").value.trim().toLowerCase(), qp=normPhone(q), box=$("found");
+  if(!q){box.hidden=true;return}
+  const res=customers.filter(c=>c.name.toLowerCase().includes(q)||(qp.length>=3&&(c.phone.includes(qp)||(c.phone2||"").includes(qp)))).slice(0,30);
+  box.hidden=false;
+  box.innerHTML=res.length?res.map(c=>`<div onclick="pickCustomer('${c.id}')"><b>${esc(c.name)}</b> · ${fmtPhone(c.phone)}<br><small>${esc(c.address)}၊ ${esc(c.township)}၊ ${esc(c.region)}</small></div>`).join(""):'<div class="hint" style="cursor:default">မတွေ့ပါ</div>';
+}
+function pickCustomer(id){const c=customers.find(x=>x.id===id);if(c){fillForm(c);$("search").value="";$("found").hidden=true}}
+function saveCustomer(o){
+  let c=customers.find(x=>x.phone===o.phone);
+  const data={name:o.name,phone:o.phone,phone2:o.phone2,region:o.region,township:o.township,address:o.address,updated:Date.now()};
+  if(c)Object.assign(c,data);else customers.unshift({id:"c"+Date.now().toString(36),...data});
+  store.set("pl_customers",customers);refreshTownships();
+}
+function refreshTownships(){
+  const s=[...new Set(customers.map(c=>c.township).filter(Boolean))].sort();
+  $("townships").innerHTML=s.map(t=>`<option value="${esc(t)}">`).join("");
+}
+
+/* ---------- queue ---------- */
+function addToQueue(){
+  touched=true;const o=readForm();const {e}=validate(o);update();
+  if(e.length){$("errors").scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(!o.orderNo)o.orderNo=nextOrderNo();
+  if(/^\d{6}-\d{3}$/.test(o.orderNo)&&o.orderNo.startsWith(seq.date)){seq.n=parseInt(o.orderNo.slice(7));store.set("pl_seq",seq)}
+  o.id="q"+Date.now().toString(36);
+  queue.push(o);saveQueue();saveCustomer(o);renderQueue();clearForm();
+}
+function saveQueue(){store.set("pl_queue",queue)}
+function renderQueue(){
+  $("qCount").textContent=queue.reduce((a,o)=>a+o.pieces,0)+" ခု";
+  $("printBtn").disabled=!queue.length;
+  $("queue").innerHTML=queue.length?queue.map((o,i)=>`<div class="queue-item"><div><b>${esc(o.name)}</b> · ${fmtPhone(o.phone)} · ${esc(o.township)}<br><small class="hint">${esc(o.orderNo)} · ${total(o)?"Total "+fmtMoney(total(o))+" Ks":"ငွေချေပြီး"} · ${o.pieces} ထုပ်</small></div><div><button onclick="editQueue(${i})">ပြင်</button> <button onclick="queue.splice(${i},1);saveQueue();renderQueue()">✕</button></div></div>`).join(""):'<div class="hint">မရှိသေးပါ</div>';
+}
+function editQueue(i){
+  const o=queue[i];fillForm(o);$("cod").value=o.cod||"";$("deli").value=o.deli||"";$("pieces").value=o.pieces;$("orderNo").value=o.orderNo;$("note").value=o.note||"";
+  queue.splice(i,1);saveQueue();renderQueue();update();window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- label ---------- */
+const SEA=["🐙","🦀","🐠","🐚","🦞","🐬","⭐","🐳","🦈","🐟","🦑","🐡","🌊","🐢"];
+function seaRow(n,start){let s="";for(let i=0;i<n;i++)s+=`<span>${SEA[(start+i*3)%SEA.length]}</span>`;return s}
+function seaLabelHTML(o,k,n){
+  const ph=validPhone(o.phone)?fmtPhone(o.phone):(o.phone||"");
+  const ph2=o.phone2&&validPhone(o.phone2)?" / "+fmtPhone(o.phone2):"";
+  const addr=[o.address,o.township,o.region].filter(Boolean).map(esc).join("၊ ");
+  return `<div class="label sea">
+    <div class="edge et">${seaRow(11,0)}</div><div class="edge eb">${seaRow(11,5)}</div>
+    <div class="edge el">${seaRow(5,2)}</div><div class="edge er">${seaRow(5,8)}</div>
+    <div class="in">
+      <div class="meta"><span>Order ${esc(o.orderNo)} · ${esc(o.date)}</span><span>${n>1?`ထုပ် ${k}/${n}`:""}</span></div>
+      <div class="f"><span>Name :</span><div class="v big">${esc(o.name)}</div></div>
+      <div class="f"><span>Phone :</span><div class="v big">${ph}${ph2}</div></div>
+      <div class="f addr"><span>Address :</span><div class="v">${addr}</div></div>
+      <div class="two">
+        <div class="f"><span>Amount :</span><div class="v">${o.cod?fmtMoney(o.cod)+" Ks":"ငွေချေပြီး"}</div></div>
+        <div class="f"><span>Deli Fees :</span><div class="v">${esc(deliText(o))}</div></div>
+      </div>
+      <div class="two">
+        <div class="f"><span>Total :</span><div class="v tot">${total(o)?fmtMoney(total(o))+" Ks":"ငွေချေပြီး"}</div></div>
+        <div class="f"><span>From :</span><div class="v">${esc(sender.name)}</div></div>
+      </div>
+      ${o.note?`<div class="f"><span>Note :</span><div class="v">${esc(o.note)}</div></div>`:""}
+      <div class="thanks">Thank You 💖</div>
+    </div>
+  </div>`;
+}
+function labelHTML(o,k,n){
+  if((sender.template||"sea")==="sea")return seaLabelHTML(o,k,n);
+  const small=sender.size==="100x100";
+  const ph=validPhone(o.phone)?fmtPhone(o.phone):(o.phone||"—");
+  const ph2=o.phone2&&validPhone(o.phone2)?" / "+fmtPhone(o.phone2):"";
+  return `<div class="label${small?" s100":""}">
+    <div class="top"><span>Order <b>${esc(o.orderNo)}</b></span><span>${esc(o.date)}</span><span><b>${k}/${n}</b> ထုပ်</span></div>
+    <div class="to">
+      <span><span class="tag">လက်ခံသူ / TO</span></span>
+      <div class="name">${esc(o.name)||"—"}</div>
+      <div class="phone">☎ ${ph}${ph2}</div>
+      <div class="addr">${esc(o.address)}</div>
+      <div class="dest"><div>${esc(o.township)||"မြို့နယ်"}</div><div>${esc(o.region)||"တိုင်း/ပြည်နယ်"}</div></div>
+    </div>
+    ${total(o)?`<div class="cod">ငွေကောက်ရန် ${fmtMoney(total(o))} ကျပ်${deliNum(o)?`<br><small style="font-size:9pt;font-weight:400">ပစ္စည်း ${fmtMoney(o.cod)} + Deli ${fmtMoney(deliNum(o))}</small>`:""}</div>`:`<div class="cod paid">✔ ငွေချေပြီး – ငွေမကောက်ရ</div>`}
+    ${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:""}
+    <div class="from"><b>ပို့သူ / FROM:</b> ${esc(sender.name)||"—"} · ${esc(sender.phone)}<br>${esc(sender.address)}</div>
+  </div>`;
+}
+function fitPreview(){
+  const wrap=document.querySelector(".previewWrap"), l=$("preview").firstElementChild;
+  if(!l)return;
+  const s=Math.min(1,(wrap.clientWidth-28)/l.offsetWidth);
+  l.style.transformOrigin="top left";
+  l.style.transform=`scale(${s})`;
+  $("preview").style.height=(l.offsetHeight*s)+"px";
+  $("preview").style.width=(l.offsetWidth*s)+"px";
+}
+function printQueue(){
+  if(!queue.length)return;
+  const labels=[];
+  queue.forEach(o=>{for(let k=1;k<=o.pieces;k++)labels.push(labelHTML(o,k,o.pieces))});
+  const pa=$("printArea"), sea=(sender.template||"sea")==="sea";
+  if(sea){
+    if(sender.size==="a4"){
+      pa.className="a4sea";$("pageSize").textContent="@page{size:A4 landscape;margin:0}";
+      let h="";for(let i=0;i<labels.length;i+=4)h+=`<div class="sheet">${labels.slice(i,i+4).join("")}</div>`;
+      pa.innerHTML=h;
+    }else{
+      pa.className="thermal";$("pageSize").textContent="@page{size:150mm 100mm;margin:0}";
+      pa.innerHTML=labels.join("");
+    }
+  }else if(sender.size==="a4"){
+    pa.className="a4";$("pageSize").textContent="@page{size:A4;margin:0}";
+    let h="";for(let i=0;i<labels.length;i+=4)h+=`<div class="sheet">${labels.slice(i,i+4).join("")}</div>`;
+    pa.innerHTML=h;
+  }else{
+    pa.className="thermal";
+    $("pageSize").textContent=sender.size==="100x100"?"@page{size:100mm 100mm;margin:0}":"@page{size:100mm 150mm;margin:0}";
+    pa.innerHTML=labels.join("");
+  }
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>{if(confirm("Print ထုတ်ပြီးပြီလား? Print စာရင်းကို ရှင်းမလား?")){queue=[];saveQueue();renderQueue()}},300);
+  },50);
+}
+
+/* ---------- sender / backup ---------- */
+function saveSender(){
+  sender={name:$("s_name").value,phone:$("s_phone").value,address:$("s_address").value,size:$("size").value,template:$("template").value};
+  store.set("pl_sender",sender);update();
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({customers,sender,queue},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="parcel-backup-"+today()+".json";a.click();
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;
+  f.text().then(t=>{
+    try{
+      const d=JSON.parse(t);
+      if(Array.isArray(d.customers)){
+        d.customers.forEach(c=>{if(!customers.some(x=>x.phone===c.phone))customers.push(c)});
+        store.set("pl_customers",customers);
+      }
+      if(d.sender&&!sender.name){sender=d.sender;store.set("pl_sender",sender);loadSender()}
+      refreshTownships();alert("Customer "+customers.length+" ယောက် ရှိပါပြီ");
+    }catch(e){alert("ဖိုင် မှားနေသည်")}
+    inp.value="";
+  });
+}
+function loadSender(){$("s_name").value=sender.name||"";$("s_phone").value=sender.phone||"";$("s_address").value=sender.address||"";$("size").value=sender.size||"100x150";$("template").value=sender.template||"sea"}
+
+/* ---------- init ---------- */
+$("r_region").innerHTML='<option value="">— ရွေးပါ —</option>'+REGIONS.map(r=>`<option>${r[0]}</option>`).join("");
+loadSender();refreshTownships();renderQueue();update();
+window.addEventListener("resize",fitPreview);
+</script>
+</body>
+</html>
