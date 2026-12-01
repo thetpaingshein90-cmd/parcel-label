@@ -18,6 +18,8 @@ header h1{font-size:18px;margin:0;flex:1}
 header button{background:#374151;color:#fff;border:0}
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1300px;margin:auto}
 @media (max-width:900px){main{grid-template-columns:1fr}}
+/* keep the label preview + print list on screen while scrolling the form */
+@media (min-width:901px){main>section:last-child{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
 .card h2{font-size:16px;margin:0 0 10px}
 label{display:block;font-size:13px;color:var(--muted);margin:8px 0 2px}
